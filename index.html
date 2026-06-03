@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flujo de Mantenimiento del Diccionario Empresarial y de Datos · MINISO</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --miniso-green: #006B3C;
+    --miniso-green-light: #00884A;
+    --miniso-green-pale: #E8F5EE;
+    --miniso-green-mid: #C8E6D5;
+    --accent-gold: #D4A017;
+    --accent-red: #C0392B;
+    --accent-orange: #E67E22;
+    --accent-blue: #2471A3;
+    --accent-gray: #7F8C8D;
+    --dark: #1A2332;
+    --dark-mid: #2C3E50;
+    --surface: #F8FAF9;
+    --surface-2: #FFFFFF;
+    --border: #D5E8DC;
+    --text: #1A2332;
+    --text-muted: #5D6D7E;
+    --shadow-sm: 0 1px 4px rgba(0,107,60,0.08);
+    --shadow-md: 0 4px 16px rgba(0,107,60,0.12);
+    --shadow-lg: 0 8px 32px rgba(0,107,60,0.16);
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--surface);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 14px;
+  }
+
+  /* ── HEADER ── */
+  .doc-header {
+    background: linear-gradient(135deg, #00461F 0%, var(--miniso-green) 50%, #009955 100%);
+    color: #fff;
+    padding: 48px 64px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .doc-header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .doc-header::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: 30%;
+    width: 400px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.03);
+  }
+  .header-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 14px;
+  }
+  .header-title {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+  .header-subtitle {
+    font-size: 15px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 28px;
+  }
+  .header-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.9);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+  .tag-dot {
+    width: 6px; height: 6px;
+    background: #7FFFC4;
+    border-radius: 50%;
+  }
+
+  /* ── NAV PHASES ── */
+  .phase-nav {
+    background: var(--dark);
+    padding: 0 64px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  .phase-nav::-webkit-scrollbar { height: 3px; }
+  .phase-nav::-webkit-scrollbar-thumb { background: var(--miniso-green); }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    color: rgba(255,255,255,0.5);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .nav-item:hover { color: #fff; border-bottom-color: var(--miniso-green-light); }
+  .nav-num {
+    width: 20px; height: 20px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .main { max-width: 1100px; margin: 0 auto; padding: 48px 32px; }
+
+  /* ── INFO CARDS ROW ── */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 48px;
+  }
+  .info-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    box-shadow: var(--shadow-sm);
+  }
+  .info-card-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--miniso-green);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .info-card-title::before {
+    content: '';
+    display: inline-block;
+    width: 3px; height: 14px;
+    background: var(--miniso-green);
+    border-radius: 2px;
+  }
+
+  /* SLA Table */
+  .sla-table { width: 100%; border-collapse: collapse; }
+  .sla-table th {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    font-weight: 600;
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .sla-table td {
+    padding: 9px 10px;
+    font-size: 12.5px;
+    border-bottom: 1px solid #F0F4F2;
+    vertical-align: middle;
+  }
+  .sla-table tr:last-child td { border-bottom: none; }
+  .sev-badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 12px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .sev-critica { background: #FDEDEC; color: #C0392B; border: 1px solid #FADBD8; }
+  .sev-alta { background: #FEF9E7; color: #D35400; border: 1px solid #FAD7A0; }
+  .sev-media { background: #EAF2FF; color: #1A5276; border: 1px solid #AED6F1; }
+  .sev-baja { background: #F0F4F8; color: #2C3E50; border: 1px solid #BDC3C7; }
+
+  /* Roles */
+  .roles-list { display: flex; flex-direction: column; gap: 12px; }
+  .role-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border-radius: 8px;
+    border-left: 3px solid var(--miniso-green);
+  }
+  .role-icon {
+    width: 32px; height: 32px;
+    background: var(--miniso-green-pale);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .role-name { font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .role-desc { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Systems */
+  .systems-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .system-item {
+    padding: 10px 14px;
+    background: var(--miniso-green-pale);
+    border-radius: 8px;
+    border: 1px solid var(--miniso-green-mid);
+  }
+  .system-name { font-size: 12.5px; font-weight: 700; color: var(--miniso-green); }
+  .system-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .system-countries {
+    margin-top: 5px;
+    display: flex; gap: 4px; flex-wrap: wrap;
+  }
+  .country-tag {
+    font-size: 10px; font-weight: 600;
+    background: var(--miniso-green);
+    color: #fff;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  /* ── PHASE SECTION ── */
+  .phase-section {
+    margin-bottom: 40px;
+    background: var(--surface-2);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+  .phase-header {
+    background: var(--miniso-green);
+    color: #fff;
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .phase-num {
+    width: 38px; height: 38px;
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .phase-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.65);
+    font-weight: 600;
+  }
+  .phase-name { font-size: 19px; font-weight: 700; letter-spacing: -0.3px; }
+  .phase-body { padding: 28px; }
+
+  /* Steps */
+  .steps-list { display: flex; flex-direction: column; gap: 0; }
+  .step-row {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    position: relative;
+  }
+  .step-connector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 40px;
+    flex-shrink: 0;
+  }
+  .step-dot {
+    width: 14px; height: 14px;
+    background: var(--miniso-green);
+    border-radius: 50%;
+    border: 2px solid var(--surface-2);
+    box-shadow: 0 0 0 2px var(--miniso-green);
+    flex-shrink: 0;
+    margin-top: 18px;
+    z-index: 1;
+  }
+  .step-line {
+    width: 2px;
+    flex: 1;
+    background: var(--miniso-green-mid);
+    min-height: 20px;
+  }
+  .step-card {
+    flex: 1;
+    margin: 8px 0 8px 8px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--miniso-green);
+  }
+  .step-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .step-id {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--miniso-green);
+    font-weight: 600;
+    background: var(--miniso-green-pale);
+    padding: 2px 7px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .step-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .step-desc { font-size: 12px; color: var(--text-muted); }
+  .step-resp {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--miniso-green);
+    background: var(--miniso-green-pale);
+    padding: 3px 9px;
+    border-radius: 12px;
+    border: 1px solid var(--miniso-green-mid);
+    flex-shrink: 0;
+  }
+
+  /* Decision */
+  .decision-block {
+    margin: 10px 0 10px 48px;
+    border: 1.5px dashed var(--accent-gold);
+    background: #FFFDF0;
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .decision-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-gold);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .decision-label::before { content: '◆'; font-size: 9px; }
+  .decision-options {
+    display: flex; gap: 10px; flex-wrap: wrap;
+  }
+  .decision-opt {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .opt-yes { background: #E8F5EE; color: var(--miniso-green); border: 1px solid var(--miniso-green-mid); }
+  .opt-no { background: #FDEDEC; color: var(--accent-red); border: 1px solid #FADBD8; }
+  .opt-escalate { background: #FEF9E7; color: var(--accent-orange); border: 1px solid #FAD7A0; }
+
+  /* Outputs */
+  .outputs-bar {
+    margin: 20px 0 0;
+    padding: 14px 18px;
+    background: linear-gradient(135deg, #E8F5EE, #F0F9F4);
+    border-radius: 10px;
+    border: 1px solid var(--miniso-green-mid);
+  }
+  .outputs-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--miniso-green);
+    margin-bottom: 8px;
+  }
+  .outputs-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .output-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: var(--dark-mid);
+  }
+  .output-item::before {
+    content: '✓';
+    color: var(--miniso-green);
+    font-weight: 700;
+    font-size: 12px;
+  }
+
+  /* Note */
+  .note-block {
+    margin: 16px 0 0;
+    padding: 14px 18px;
+    background: #F8F9FA;
+    border-left: 4px solid var(--accent-blue);
+    border-radius: 0 8px 8px 0;
+  }
+  .note-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-blue);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  .note-text { font-size: 12px; color: var(--text-muted); }
+
+  .warning-block {
+    margin: 16px 0 0;
+    padding: 14px 18px;
+    background: #FFF8F0;
+    border-left: 4px solid var(--accent-orange);
+    border-radius: 0 8px 8px 0;
+  }
+  .warning-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-orange);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+
+  /* Transition arrow */
+  .phase-transition {
+    text-align: center;
+    padding: 8px;
+    font-size: 11.5px;
+    color: var(--miniso-green);
+    font-weight: 600;
+  }
+  .phase-transition::before { content: '▼  '; }
+
+  /* Committee */
+  .committee-grid {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 14px 0;
+  }
+  .committee-member {
+    flex: 1;
+    min-width: 130px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-align: center;
+  }
+  .member-icon { font-size: 20px; margin-bottom: 4px; }
+  .member-name { font-size: 11.5px; font-weight: 700; color: var(--text); }
+  .member-note { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Periodic review */
+  .review-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin-top: 8px;
+  }
+  .review-card {
+    padding: 16px;
+    background: var(--surface);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .review-period {
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .period-monthly { color: var(--miniso-green); }
+  .period-biannual { color: var(--accent-blue); }
+  .period-annual { color: var(--accent-orange); }
+  .review-items { list-style: none; }
+  .review-items li {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    padding: 3px 0;
+    border-bottom: 1px solid #F0F0F0;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .review-items li::before { content: '·'; color: var(--miniso-green); font-weight: 700; flex-shrink: 0; }
+  .review-items li:last-child { border-bottom: none; }
+  .review-output {
+    margin-top: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--miniso-green);
+    background: var(--miniso-green-pale);
+    padding: 5px 10px;
+    border-radius: 6px;
+  }
+
+  /* Summary */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 48px;
+  }
+  .summary-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .summary-card-head {
+    background: var(--miniso-green);
+    color: #fff;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .summary-card-num {
+    width: 26px; height: 26px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .summary-card-label { font-size: 12px; font-weight: 700; }
+  .summary-card-body { padding: 14px 16px; }
+  .summary-item {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    padding: 4px 0;
+    border-bottom: 1px solid #F5F5F5;
+    display: flex;
+    gap: 6px;
+  }
+  .summary-item::before { content: '→'; color: var(--miniso-green); font-size: 10px; flex-shrink: 0; margin-top: 2px; }
+  .summary-item:last-child { border-bottom: none; }
+  .summary-resp {
+    margin-top: 10px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* Footer */
+  .doc-footer {
+    background: var(--dark);
+    color: rgba(255,255,255,0.5);
+    padding: 24px 64px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+  }
+  .footer-brand { color: rgba(255,255,255,0.8); font-weight: 700; }
+
+  /* Section divider */
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    padding: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  @media (max-width: 800px) {
+    .doc-header { padding: 28px 20px; }
+    .header-title { font-size: 22px; }
+    .phase-nav { padding: 0 16px; }
+    .main { padding: 24px 16px; }
+    .info-grid { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: 1fr 1fr; }
+    .review-grid { grid-template-columns: 1fr; }
+    .systems-grid { grid-template-columns: 1fr; }
+    .doc-footer { flex-direction: column; gap: 8px; text-align: center; padding: 20px; }
+  }
+  @media (max-width: 540px) {
+    .summary-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<div class="doc-header">
+  <div class="header-meta">MINISO · Data Governance · v2.0 · Mayo 2025</div>
+  <h1 class="header-title">Flujo de Mantenimiento<br>del Diccionario Empresarial y de Datos</h1>
+  <p class="header-subtitle">Proceso formal para solicitar, validar, aprobar, actualizar y publicar cambios · 6 Fases</p>
+  <div class="header-tags">
+    <span class="tag"><span class="tag-dot"></span>SAP B1 v10</span>
+    <span class="tag"><span class="tag-dot"></span>Manhattan WMS</span>
+    <span class="tag"><span class="tag-dot"></span>APTOS POS</span>
+    <span class="tag"><span class="tag-dot"></span>FORTIA RRHH</span>
+    <span class="tag"><span class="tag-dot"></span>JANIS E-Com</span>
+    <span class="tag">🌎 MX · CO · PE · CL · AR · ES</span>
+  </div>
+</div>
+
+<!-- ═══════════ PHASE NAV ═══════════ -->
+<nav class="phase-nav">
+  <a href="#fase1" class="nav-item"><span class="nav-num">1</span>Solicitud</a>
+  <a href="#fase2" class="nav-item"><span class="nav-num">2</span>Clasificación</a>
+  <a href="#fase3" class="nav-item"><span class="nav-num">3</span>Aprobación</a>
+  <a href="#fase4" class="nav-item"><span class="nav-num">4</span>Actualización</a>
+  <a href="#fase5" class="nav-item"><span class="nav-num">5</span>Publicación</a>
+  <a href="#fase6" class="nav-item"><span class="nav-num">6</span>Revisión</a>
+  <a href="#resumen" class="nav-item"><span class="nav-num">↗</span>Resumen</a>
+</nav>
+
+<div class="main">
+
+  <!-- ═══════════ SLA & ROLES ═══════════ -->
+  <div class="section-title">Tabla de SLA · Roles y Ecosistema</div>
+  <div class="info-grid">
+    <!-- SLA -->
+    <div class="info-card">
+      <div class="info-card-title">SLA de Resolución por Severidad</div>
+      <table class="sla-table">
+        <thead>
+          <tr>
+            <th>Severidad</th>
+            <th>Resolución</th>
+            <th>Notif.</th>
+            <th>Criterio</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="sev-badge sev-critica">CRÍTICA</span></td>
+            <td><strong>4 horas</strong></td>
+            <td>2 h</td>
+            <td>Riesgo legal/fiscal inmediato</td>
+          </tr>
+          <tr>
+            <td><span class="sev-badge sev-alta">ALTA</span></td>
+            <td><strong>24 horas</strong></td>
+            <td>4 h</td>
+            <td>Impacto en facturación/integridad</td>
+          </tr>
+          <tr>
+            <td><span class="sev-badge sev-media">MEDIA</span></td>
+            <td><strong>5 días háb.</strong></td>
+            <td>1 día</td>
+            <td>Impacto operativo sin riesgo legal</td>
+          </tr>
+          <tr>
+            <td><span class="sev-badge sev-baja">BAJA</span></td>
+            <td><strong>15 días</strong></td>
+            <td>1 sem.</td>
+            <td>Mejora de calidad o documentación</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Roles -->
+    <div class="info-card">
+      <div class="info-card-title">Roles y Responsables</div>
+      <div class="roles-list">
+        <div class="role-item">
+          <div class="role-icon">◆</div>
+          <div>
+            <div class="role-name">Data Governance Lead</div>
+            <div class="role-desc">Dueño del proceso. Clasifica severidad. Aprueba y publica.</div>
+          </div>
+        </div>
+        <div class="role-item">
+          <div class="role-icon">◇</div>
+          <div>
+            <div class="role-name">Propietario del Dato</div>
+            <div class="role-desc">Confirma exactitud del dato. Valida el cambio.</div>
+          </div>
+        </div>
+        <div class="role-item">
+          <div class="role-icon">⚖</div>
+          <div>
+            <div class="role-name">Área Fiscal / Legal</div>
+            <div class="role-desc">Valida cambios con impacto fiscal o legal por país.</div>
+          </div>
+        </div>
+        <div class="role-item">
+          <div class="role-icon">◉</div>
+          <div>
+            <div class="role-name">TI / Arquitecto</div>
+            <div class="role-desc">Aplica el cambio técnico en sistemas. Pruebas.</div>
+          </div>
+        </div>
+        <div class="role-item">
+          <div class="role-icon">□</div>
+          <div>
+            <div class="role-name">Área Solicitante</div>
+            <div class="role-desc">Inicia la solicitud. Participa en pruebas UAT.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Systems span 2 cols -->
+    <div class="info-card" style="grid-column: 1 / -1;">
+      <div class="info-card-title">Ecosistema de Sistemas Impactados</div>
+      <div class="systems-grid" style="grid-template-columns: repeat(5, 1fr);">
+        <div class="system-item">
+          <div class="system-name">SAP B1 v10</div>
+          <div class="system-desc">ERP (contabilidad, compras, inventario)</div>
+          <div class="system-countries"><span class="country-tag">MX</span><span class="country-tag">CO</span><span class="country-tag">PE</span><span class="country-tag">CL</span><span class="country-tag">AR</span></div>
+        </div>
+        <div class="system-item">
+          <div class="system-name">Manhattan WMS</div>
+          <div class="system-desc">Gestión de almacenes y logística</div>
+          <div class="system-countries"><span class="country-tag">MX</span><span class="country-tag">CO</span><span class="country-tag">PE</span></div>
+        </div>
+        <div class="system-item">
+          <div class="system-name">APTOS POS</div>
+          <div class="system-desc">Punto de venta en tiendas</div>
+          <div class="system-countries"><span class="country-tag">MX</span><span class="country-tag">CO</span><span class="country-tag">CL</span></div>
+        </div>
+        <div class="system-item">
+          <div class="system-name">FORTIA RRHH</div>
+          <div class="system-desc">Recursos humanos y nómina</div>
+          <div class="system-countries"><span class="country-tag">MX</span></div>
+        </div>
+        <div class="system-item">
+          <div class="system-name">JANIS E-Com</div>
+          <div class="system-desc">Plataforma e-commerce</div>
+          <div class="system-countries"><span class="country-tag">MX</span><span class="country-tag">CL</span><span class="country-tag">PE</span><span class="country-tag">CO</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ FASES ═══════════ -->
+
+  <!-- FASE 1 -->
+  <div class="section-title">Fases del Proceso</div>
+
+  <div class="phase-section" id="fase1">
+    <div class="phase-header">
+      <div class="phase-num">1</div>
+      <div>
+        <div class="phase-label">Fase 1</div>
+        <div class="phase-name">Solicitud</div>
+      </div>
+    </div>
+    <div class="phase-body">
+      <!-- Start -->
+      <div style="text-align:center; margin-bottom:16px;">
+        <div style="display:inline-block; background:var(--miniso-green); color:#fff; padding:10px 28px; border-radius:30px; font-weight:700; font-size:13px;">
+          INICIO — Identificación del evento de cambio
+        </div>
+        <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">Responsable: Área usuaria / Auditoría / Fiscal</div>
+      </div>
+
+      <div class="steps-list">
+        <div class="step-row">
+          <div class="step-connector"><div class="step-dot"></div><div class="step-line"></div></div>
+          <div class="step-card">
+            <div class="step-top">
+              <div>
+                <span class="step-id">1.2</span>
+                <div class="step-title" style="margin-top:5px;">Clasificar origen del cambio</div>
+              </div>
+              <span class="step-resp">Área solicitante</span>
+            </div>
+            <div class="step-desc">
+              <strong>A:</strong> Cambio normativo/fiscal &nbsp;·&nbsp; <strong>B:</strong> Nuevo sistema &nbsp;·&nbsp; <strong>C:</strong> Error detectado &nbsp;·&nbsp; <strong>D:</strong> Mejora de calidad &nbsp;·&nbsp; <strong>E:</strong> Alta de nuevo país
+            </div>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="step-connector"><div class="step-dot"></div></div>
+          <div class="step-card">
+            <div class="step-top">
+              <div>
+                <span class="step-id">1.3</span>
+                <div class="step-title" style="margin-top:5px;">Crear solicitud formal en JIRA / formulario MDM</div>
+              </div>
+              <span class="step-resp">Área solicitante</span>
+            </div>
+            <div class="step-desc">Incluir: campo afectado · tipo de cambio · países afectados · sistemas impactados · justificación</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="outputs-bar">
+        <div class="outputs-title">Outputs</div>
+        <div class="outputs-list">
+          <div class="output-item">Evento identificado y tipo clasificado (A–E)</div>
+          <div class="output-item">Ticket JIRA creado con toda la información requerida</div>
+        </div>
+      </div>
+
+      <div class="note-block">
+        <div class="note-title">Nota importante</div>
+        <div class="note-text">Los tickets deben crearse siempre que se detecte cualquiera de los 5 tipos de cambio. No se procesan solicitudes sin ticket formal en JIRA. GD tiene hasta 4 h (CRÍTICA), 24 h (ALTA), 5 días hábiles (MEDIA) o 15 días (BAJA) para resolver desde la recepción.</div>
+      </div>
+
+      <div class="phase-transition">Data Governance Lead recibe la solicitud → continúa en Fase 2</div>
+    </div>
+  </div>
+
+  <!-- FASE 2 -->
+  <div class="phase-section" id="fase2">
+    <div class="phase-header">
+      <div class="phase-num">2</div>
+      <div>
+        <div class="phase-label">Fase 2</div>
+        <div class="phase-name">Clasificación y Análisis de Impacto</div>
+      </div>
+    </div>
+    <div class="phase-body">
+      <div class="steps-list">
+        <div class="step-row">
+          <div class="step-connector"><div class="step-dot"></div><div class="step-line"></div></div>
+          <div class="step-card">
+            <div class="step-top">
+              <div>
+                <span class="step-id">2.1</span>
+                <div class="step-title" style="margin-top:5px;">Data Governance Lead clasifica la severidad del cambio</div>
+              </div>
+              <span class="step-resp">DG Lead</span>
+            </div>
+            <div class="step-desc">Aplicar tabla SLA → asignar CRÍTICA / ALTA / MEDIA / BAJA · Documentar en ticket JIRA</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="decision-block">
+        <div class="decision-label">Decisión 2.2 — ¿Severidad CRÍTICA?</div>
+        <div class="decision-options">
+          <span class="decision-opt opt-escalate">⚡ SÍ → Escalada urgente: DG Lead + Director · SLA: 4 horas</span>
+          <span class="decision-opt opt-yes">NO → Continuar con 2.3</span>
+        </div>
+      </div>
+
+      <div class="steps-list" style="margin-top:8px;">
+        <div class="step-row">
+          <div class="step-connector"><div class="step-dot"></div><div class="step-line"></div></div>
+          <div class="step-card">
+            <div class="step-top">
+              <div>
+                <span class="step-id">2.3</span>
+                <div class="step-title" style="margin-top:5px;">Análisis de impacto multisistema</div>
+              </div>
+              <span class="step-resp">DG Lead + Solicitan.</span>
+            </div>
+            <div class="step-desc">¿Afecta SAP / WMS / APTOS / JANIS? · ¿Fiscalidad/legal por país? · ¿Qué países? · ¿Propagación total o parcial?</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="decision-block">
+        <div class="decision-label">Decisión 2.4 — ¿Impacto fiscal o legal?</div>
+        <div class="decision-options">
+          <span class="decision-opt opt-no">SÍ → Dictamen Fiscal/Legal por país (MX · CO · PE · CL · AR)</span>
+          <span class="decision-opt opt-yes">NO → Continuar con 2.5</span>
+        </div>
+      </div>
+
+      <div class="steps-list" style="margin-top:8px;">
+        <div class="step-row">
+          <div class="step-connector"><div class="step-dot"></div></div>
+          <div class="step-card">
+            <div class="step-top">
+              <div>
+                <span class="step-id">2.5</span>
+                <div class="step-title" style="margin-top:5px;">Validación por propietario del dato</div>
+              </div>
+              <span class="step-resp">Propietario dato</span>
+            </div>
+            <div class="step-desc">Confirmar: exactitud del dato · regla de negocio · ejemplos de uso · SLA según severidad asignada</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="outputs-bar">
+        <div class="outputs-title">Outputs Fase 2</div>
+        <div class="outputs-list">
+          <div class="output-item">Severidad asignada</div>
+          <div class="output-item">Reporte de impacto</div>
+          <div class="output-item">Dictamen fiscal/legal (si aplica)</div>
+          <div class="output-item">Validación firmada propietario</div>
+        </div>
+      </div>
+
+      <div class="phase-transition">Pasa a aprobación formal → continúa en Fase 3</div>
+    </div>
+  </div>
+
+  <!-- FASE 3 -->
+  <div class="phase-section" id="fase3">
+    <div class="phase-header">
+      <div class="phase-num">3</div>
+      <div>
+        <div class="phase-label">Fase 3</div>
+        <div class="phase-name">Aprobación Formal</div>
+      </div>
+    </div>
+    <div class="phase-body">
+      <div class="steps-list">
+        <div class="step-row">
+          <div class="step-connector"><div class="step-dot"></div><div class="step-line"></div></div>
+          <div class="step-card">
+            <div class="step-top">
+              <div>
+                <span class="step-id">3.1</span>
+                <div class="step-title" style="margin-top:5px;">Comité de Aprobación MDM</div>
+              </div>
+              <span class="step-resp">DG Lead</span>
+            </div>
+            <div class="step-desc" style="margin-bottom:12px;">Participantes del comité:</div>
+            <div class="committee-grid">
+              <div class="committee-member">
+                <div class="member-icon">◆</div>
+                <div class="member-name">Data Governance Lead</div>
+                <div class="member-note">Preside</div>
+              </div>
+              <div class="committee-member">
+                <div class="member-icon">◇</div>
+                <div class="member-name">Propietario del Dato</div>
+                <div class="member-note">Valida</div>
+              </div>
+              <div class="committee-member">
+                <div class="member-icon">◉</div>
+                <div class="member-name">TI / Arquitecto</div>
+                <div class="member-note">Técnico</div>
+              </div>
+              <div class="committee-member">
+                <div class="member-icon">⚖</div>
+                <div class="member-name">Fiscal / Legal</div>
+                <div class="member-note">Si aplica</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="decision-block">
+        <div class="decision-label">Decisión 3.2 — ¿Cambio APROBADO?</div>
+        <div class="decision-options">
+          <span class="decision-opt opt-yes">✔ SÍ → Autorizar actualización del Diccionario → Fase 4</span>
+          <span class="decision-opt opt-no">NO → Devolver con observaciones → Regresar a 2.3</span>
+        </div>
+      </div>
+
+      <div class="outputs-bar">
+        <div class="outputs-title">Output 3.2</div>
+        <div class="outputs-list">
+          <div class="output-item">Acta de aprobación firmada por el comité</div>
+          <div class="output-item">Cambio autorizado documentado en JIRA</div>
+        </div>
+      </div>
+
+      <div class="note-block">
+        <div class="note-title">Nota proceso</div>
+        <div class="note-text">El acta debe incluir: campo modificado · justificación · sistemas afectados · países · fecha · firmas de todos los participantes. Toda decisión de rechazo debe documentarse con observaciones específicas y accionables. En caso de escalada crítica activa, el comité debe reunirse en máximo 2 horas desde la notificación.</div>
+      </div>
+
+      <div class="phase-transition">Cambio autorizado → continúa en Fase 4</div>
+    </div>
+  </div>
+
+  <!-- FASE 4 -->
+  <div class="phase-section" id="fase4">
+    <div class="phase-header">
+      <div class="phase-num">4</div>
+      <div>
+        <div class="phase-label">Fase 4</div>
+        <div class="phase-name">Actualización del Diccionario y Sistemas</div>
+      </div>
+    </div>
+    <div class="phase-body">
+      <div class="steps-list">
+        <div class="step-row">
+          <div class="step-connector"><div class="step-dot"></div><div class="step-line"></div></div>
+          <div class="step-card">
+            <div class="step-top">
+              <div>
+                <span class="step-id">4.1</span>
+                <div class="step-title" style="margin-top:5px;">Actualizar Diccionario Unificado (v+1)</div>
+              </div>
+              <span class="step-resp">DG Lead</span>
+            </div>
+            <div class="step-desc">Nombre · descripción · tipo BD · constraint · mapeo en sistemas · países · ciclo de vida · bump de versión</div>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="step-connector"><div class="step-dot"></div><div class="step-line"></div></div>
+          <div class="step-card">
+            <div class="step-top">
+              <div>
+                <span class="step-id">4.2</span>
+                <div class="step-title" style="margin-top:5px;">Propagación del cambio a sistemas afectados</div>
+              </div>
+              <span class="step-resp">TI / Arquitecto</span>
+            </div>
+            <div class="step-desc">SAP B1 v10 · Manhattan WMS · APTOS POS · FORTIA · JANIS &nbsp;·&nbsp; Solo países del análisis de impacto</div>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="step-connector"><div class="step-dot"></div><div class="step-line"></div></div>
+          <div class="step-card">
+            <div class="step-top">
+              <div>
+                <span class="step-id">4.3</span>
+                <div class="step-title" style="margin-top:5px;">Pruebas técnicas y validación UAT</div>
+              </div>
+              <span class="step-resp">TI + Solicitante</span>
+            </div>
+            <div class="step-desc">TI: integridad BD · constraints · mapeos · facturación electrónica por país &nbsp;·&nbsp; UAT con área solicitante</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="decision-block">
+        <div class="decision-label">Decisión 4.4 — ¿Pasan las pruebas UAT?</div>
+        <div class="decision-options">
+          <span class="decision-opt opt-yes">✔ SÍ → Go para publicación → Fase 5</span>
+          <span class="decision-opt opt-no">NO → ROLLBACK al estado anterior · Registrar falla → Regresar a 4.2</span>
+        </div>
+      </div>
+
+      <div class="outputs-bar">
+        <div class="outputs-title">Outputs Fase 4</div>
+        <div class="outputs-list">
+          <div class="output-item">Diccionario Unificado actualizado (v+1)</div>
+          <div class="output-item">Cambio desplegado en todos los sistemas</div>
+          <div class="output-item">Reporte de pruebas UAT aprobado</div>
+          <div class="output-item">Go/No-go documentado</div>
+        </div>
+      </div>
+
+      <div class="warning-block">
+        <div class="warning-title">Consideraciones de Seguridad</div>
+        <div class="note-text">Campos sensibles (datos personales, financieros, fiscales) requieren validación adicional de cifrado y cumplimiento GDPR/Ley de Privacidad por país antes del Go. TI debe verificar que la propagación no expone datos sensibles en logs o interfaces de acceso no autorizado.</div>
+      </div>
+
+      <div class="phase-transition">Go aprobado → continúa en Fase 5</div>
+    </div>
+  </div>
+
+  <!-- FASE 5 -->
+  <div class="phase-section" id="fase5">
+    <div class="phase-header">
+      <div class="phase-num">5</div>
+      <div>
+        <div class="phase-label">Fase 5</div>
+        <div class="phase-name">Publicación y Comunicación</div>
+      </div>
+    </div>
+    <div class="phase-body">
+      <div class="steps-list">
+        <div class="step-row">
+          <div class="step-connector"><div class="step-dot"></div><div class="step-line"></div></div>
+          <div class="step-card">
+            <div class="step-top">
+              <div>
+                <span class="step-id">5.1</span>
+                <div class="step-title" style="margin-top:5px;">Publicar nueva versión del Diccionario</div>
+              </div>
+              <span class="step-resp">DG Lead</span>
+            </div>
+            <div class="step-desc">SharePoint / Confluence · Changelog: fecha · versión · campo modificado · tipo de cambio · autor</div>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="step-connector"><div class="step-dot"></div><div class="step-line"></div></div>
+          <div class="step-card">
+            <div class="step-top">
+              <div>
+                <span class="step-id">5.2</span>
+                <div class="step-title" style="margin-top:5px;">Notificar a todas las áreas afectadas</div>
+              </div>
+              <span class="step-resp">DG Lead</span>
+            </div>
+            <div class="step-desc">Email + Slack/Teams · Formación si el cambio afecta procesos · Actualizar documentación de usuario</div>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="step-connector"><div class="step-dot"></div></div>
+          <div class="step-card">
+            <div class="step-top">
+              <div>
+                <span class="step-id">5.3</span>
+                <div class="step-title" style="margin-top:5px;">Cerrar ticket JIRA · Registrar KPI vs SLA</div>
+              </div>
+              <span class="step-resp">DG Lead</span>
+            </div>
+            <div class="step-desc">Tiempo real de resolución vs SLA comprometido · Si se supera SLA → log de incumplimientos</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="outputs-bar">
+        <div class="outputs-title">Outputs Fase 5</div>
+        <div class="outputs-list">
+          <div class="output-item">Nueva versión publicada y accesible</div>
+          <div class="output-item">Changelog registrado y versionado</div>
+          <div class="output-item">Comunicación enviada a áreas</div>
+          <div class="output-item">Sesión de formación (si aplica)</div>
+          <div class="output-item">Ticket cerrado con KPI registrado</div>
+          <div class="output-item">Incumplimientos SLA documentados</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FASE 6 -->
+  <div class="phase-section" id="fase6">
+    <div class="phase-header" style="background: var(--dark-mid);">
+      <div class="phase-num">6</div>
+      <div>
+        <div class="phase-label">Fase 6 — Ciclo continuo sin solicitud activa</div>
+        <div class="phase-name">Revisión Periódica</div>
+      </div>
+    </div>
+    <div class="phase-body">
+      <div class="review-grid">
+        <div class="review-card">
+          <div class="review-period period-monthly">🗓 Mensual</div>
+          <ul class="review-items">
+            <li>Auditoría completitud y calidad</li>
+            <li>Campos con Íntegro = NI</li>
+            <li>Campos sin mapeo en sistemas</li>
+            <li>Datos faltantes o inconsistentes</li>
+          </ul>
+          <div class="review-output">Output: Reporte de calidad mensual</div>
+          <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">Resp: Data Governance Lead</div>
+        </div>
+        <div class="review-card">
+          <div class="review-period period-biannual">🔐 Semestral</div>
+          <ul class="review-items">
+            <li>Auditoría accesos a datos sensibles</li>
+            <li>Revisión permisos SAP por usuario</li>
+            <li>Cifrado de campos sensibles en BD</li>
+            <li>Reporte a Legal y Dirección</li>
+          </ul>
+          <div class="review-output">Output: Reporte de seguridad semestral</div>
+          <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">Resp: TI + Legal + MDM</div>
+        </div>
+        <div class="review-card">
+          <div class="review-period period-annual">📆 Anual</div>
+          <ul class="review-items">
+            <li>Cambios normativos fiscales por país</li>
+            <li>Nuevos sistemas a mapear</li>
+            <li>Alta de nuevos países de operación</li>
+            <li>Revisión de SLAs y proceso MDM</li>
+          </ul>
+          <div class="review-output">Output: Plan de actualización anual</div>
+          <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">Resp: DG Lead + Fiscal + TI</div>
+        </div>
+      </div>
+
+      <div class="note-block" style="margin-top:18px;">
+        <div class="note-title">↻ Ciclo continuo</div>
+        <div class="note-text">Cualquier hallazgo periódico origina una nueva solicitud en <strong>Fase 1</strong>. El proceso es continuo y se retroalimenta de cada auditoría.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ SUMMARY ═══════════ -->
+  <div class="section-title" id="resumen" style="margin-top:16px;">Resumen Ejecutivo — Vista de las 6 Fases</div>
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-card-head">
+        <div class="summary-card-num">1</div>
+        <div class="summary-card-label">Solicitud</div>
+      </div>
+      <div class="summary-card-body">
+        <div class="summary-item">Identificar evento de cambio</div>
+        <div class="summary-item">Clasificar origen (A–E)</div>
+        <div class="summary-item">Crear ticket JIRA/MDM</div>
+        <div class="summary-resp">Resp: Área solicitante</div>
+      </div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-card-head">
+        <div class="summary-card-num">2</div>
+        <div class="summary-card-label">Clasificación</div>
+      </div>
+      <div class="summary-card-body">
+        <div class="summary-item">Asignar severidad SLA</div>
+        <div class="summary-item">¿Crítica? → Escalada</div>
+        <div class="summary-item">Análisis impacto sistemas</div>
+        <div class="summary-item">¿Fiscal/Legal? → Dictamen</div>
+        <div class="summary-item">Validar propietario dato</div>
+        <div class="summary-resp">Resp: Data Governance Lead</div>
+      </div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-card-head">
+        <div class="summary-card-num">3</div>
+        <div class="summary-card-label">Aprobación</div>
+      </div>
+      <div class="summary-card-body">
+        <div class="summary-item">Comité MDM (Lead+TI+Prop.)</div>
+        <div class="summary-item">¿Aprobado? → Continuar</div>
+        <div class="summary-item">NO → Devolver con observaciones</div>
+        <div class="summary-resp">Resp: DG Lead + Comité</div>
+      </div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-card-head">
+        <div class="summary-card-num">4</div>
+        <div class="summary-card-label">Actualización</div>
+      </div>
+      <div class="summary-card-body">
+        <div class="summary-item">Actualizar Diccionario v+1</div>
+        <div class="summary-item">Propagar a sistemas</div>
+        <div class="summary-item">Pruebas UAT + técnicas</div>
+        <div class="summary-item">¿Pasan? → Go / Rollback</div>
+        <div class="summary-resp">Resp: DG Lead + TI</div>
+      </div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-card-head">
+        <div class="summary-card-num">5</div>
+        <div class="summary-card-label">Publicación</div>
+      </div>
+      <div class="summary-card-body">
+        <div class="summary-item">Publicar SharePoint/Confluence</div>
+        <div class="summary-item">Notificar áreas + Slack</div>
+        <div class="summary-item">Cerrar ticket + KPI SLA</div>
+        <div class="summary-resp">Resp: Data Governance Lead</div>
+      </div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-card-head" style="background: var(--dark-mid);">
+        <div class="summary-card-num">6</div>
+        <div class="summary-card-label">Revisión</div>
+      </div>
+      <div class="summary-card-body">
+        <div class="summary-item">Mensual: calidad datos</div>
+        <div class="summary-item">Semestral: seguridad/accesos</div>
+        <div class="summary-item">Anual: normativo + sistemas</div>
+        <div class="summary-item">↻ Nuevo hallazgo → Fase 1</div>
+        <div class="summary-resp">Resp: DG Lead + TI + Legal</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<div class="doc-footer">
+  <div><span class="footer-brand">MINISO</span> · Diccionario Empresarial y de Datos</div>
+  <div>Data Governance Lead: Katherine Alejandra González González</div>
+  <div>v2.0 · Mayo 2025 · Uso interno</div>
+</div>
+
+</body>
+</html>
